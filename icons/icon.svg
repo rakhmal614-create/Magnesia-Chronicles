@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <!-- Background Frame -->
+  <rect width="64" height="64" fill="#070910" />
+  <rect x="2" y="2" width="60" height="60" fill="#161d31" />
+  <!-- Gold Border & Corner Rivets -->
+  <rect x="2" y="2" width="60" height="3" fill="#c8912c" />
+  <rect x="2" y="59" width="60" height="3" fill="#c8912c" />
+  <rect x="2" y="2" width="3" height="60" fill="#c8912c" />
+  <rect x="59" y="2" width="3" height="60" fill="#c8912c" />
+  <rect x="2" y="2" width="5" height="5" fill="#ffd369" />
+  <rect x="57" y="2" width="5" height="5" fill="#ffd369" />
+  <rect x="2" y="57" width="5" height="5" fill="#ffd369" />
+  <rect x="57" y="57" width="5" height="5" fill="#ffd369" />
+
+  <!-- Pixel Horseshoe Magnet (North Red left, South Blue right) -->
+  <!-- Pole Tips -->
+  <rect x="13" y="13" width="12" height="12" fill="#ff4757" />
+  <rect x="15" y="15" width="4" height="8" fill="#ff8a95" />
+  <rect x="39" y="13" width="12" height="12" fill="#3898ff" />
+  <rect x="45" y="15" width="4" height="8" fill="#8ac7ff" />
+
+  <!-- Steel Arms & Curve -->
+  <rect x="13" y="25" width="12" height="15" fill="#8d9bb8" />
+  <rect x="15" y="25" width="4" height="13" fill="#d8e0ef" />
+  <rect x="39" y="25" width="12" height="15" fill="#8d9bb8" />
+  <rect x="45" y="25" width="4" height="13" fill="#d8e0ef" />
+  <rect x="16" y="40" width="32" height="11" fill="#8d9bb8" />
+  <rect x="19" y="43" width="26" height="6" fill="#4f5c7a" />
+  <rect x="25" y="38" width="14" height="4" fill="#161d31" />
+
+  <!-- Electric Flux Spark Between Poles -->
+  <rect x="27" y="16" width="4" height="3" fill="#ffe761" />
+  <rect x="30" y="19" width="4" height="3" fill="#ffffff" />
+  <rect x="33" y="16" width="4" height="3" fill="#ffe761" />
+  <rect x="30" y="25" width="4" height="4" fill="#53e2ff" />
+</svg>

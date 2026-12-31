@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Magnesia Chronicles — MMORPG 2D Pixel IPAS Magnet</title>
+  <meta name="theme-color" content="#161d31" />
+  <meta name="description" content="Game MMORPG 2D pixel bergaya warnet klasik dengan materi Magnet IPAS Kurikulum Merdeka." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Magnesia RPG" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/theme.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <link rel="stylesheet" href="./styles/modals.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== 1. AUTH / LOGIN & CLOUD SAVE SCREEN ==================== -->
+    <section id="auth-screen" class="screen active">
+      <canvas id="auth-bg-canvas"></canvas>
+      <div class="title-vignette"></div>
+
+      <div class="auth-wrapper">
+        <header class="title-crest-header">
+          <div class="title-edition-ribbon">LINTAS PLATFORM • CLOUD SAVE &amp; MODE TAMU</div>
+          <h1 class="game-logo">
+            <span class="logo-n">MAGNESIA</span>
+            <span class="logo-chronicles">CHRONICLES</span>
+          </h1>
+          <p class="game-subtitle">Masuk Akun untuk Cloud Save Lintas Perangkat atau Main Langsung sebagai Tamu</p>
+        </header>
+
+        <div class="rpg-panel auth-card">
+          <div class="rpg-panel-head">
+            <span class="head-gem north"></span>
+            <span>GERBANG AKUN PETUALANG</span>
+            <span class="head-gem south"></span>
+          </div>
+          <div class="rpg-panel-body">
+            <div class="auth-tabs">
+              <button type="button" class="tab-pill active" data-authtab="login">MASUK (LOGIN)</button>
+              <button type="button" class="tab-pill" data-authtab="register">DAFTAR AKUN BARU</button>
+            </div>
+
+            <div id="firebase-config-notice" class="auth-notice">
+              Mode Cloud Save siap pakai setelah <code>firebaseConfig</code> diisi. Kamu tetap bisa langsung klik <b>Main sebagai Tamu</b> untuk bermain &amp; simpan lokal!
+            </div>
+
+            <form id="auth-form" class="auth-form">
+              <div id="auth-username-wrap" class="hidden">
+                <label class="pixel-label" for="auth-username">NAMA PETUALANG</label>
+                <input id="auth-username" class="pixel-input" type="text" maxlength="16" placeholder="Contoh: FaradayJr" autocomplete="username" />
+              </div>
+
+              <label class="pixel-label" for="auth-email">EMAIL AKUN</label>
+              <input id="auth-email" class="pixel-input" type="email" placeholder="nama@email.com" autocomplete="email" />
+
+              <label class="pixel-label" for="auth-password">PASSWORD</label>
+              <input id="auth-password" class="pixel-input" type="password" minlength="6" placeholder="Minimal 6 karakter" autocomplete="current-password" />
+
+              <div id="auth-message" class="auth-message hidden"></div>
+
+              <button id="btn-auth-submit" type="submit" class="rpg-btn primary lg auth-full-btn">
+                MASUK DENGAN EMAIL
+              </button>
+            </form>
+
+            <div class="auth-divider"><span>ATAU</span></div>
+
+            <div class="auth-alt-actions">
+              <button id="btn-auth-google" type="button" class="rpg-btn south auth-full-btn">
+                LOGIN DENGAN GOOGLE (WEB)
+              </button>
+              <button id="btn-auth-guest" type="button" class="rpg-btn success lg auth-full-btn">
+                MAIN SEBAGAI TAMU (GUEST)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. TITLE & WARNET CHARACTER SCREEN ==================== -->
+    <section id="title-screen" class="screen">
+      <canvas id="title-bg-canvas"></canvas>
+      <div class="title-vignette"></div>
+
+      <!-- Account Status Bar (Pojok Kanan Atas Menu Utama) -->
+      <div id="account-status-bar" class="account-status-bar hidden">
+        <span id="acc-status-dot" class="acc-dot guest"></span>
+        <span id="acc-status-label" class="acc-label">Mode Tamu (LocalStorage)</span>
+        <button id="btn-menu-save-manual" type="button" class="rpg-btn primary acc-btn" title="Simpan progres ke Cloud / Lokal">Save Manual</button>
+        <button id="btn-menu-logout" type="button" class="rpg-btn north acc-btn">Logout</button>
+      </div>
+
+      <div class="title-wrapper">
+        <header class="title-crest-header">
+          <div class="title-edition-ribbon">EDISI WARNET KLASIK • IPAS KURIKULUM MERDEKA</div>
+          <h1 class="game-logo">
+            <span class="logo-n">MAGNESIA</span>
+            <span class="logo-chronicles">CHRONICLES</span>
+          </h1>
+          <p class="game-subtitle">Legenda Kutub Utara-Selatan &amp; Petualangan Medan Magnet 2D</p>
+        </header>
+
+        <div class="title-panels-grid">
+          <!-- Panel Kiri: Pilih Server Warnet -->
+          <div class="rpg-panel title-panel">
+            <div class="rpg-panel-head">
+              <span class="head-gem north"></span>
+              <span>PILIH SERVER WARNET</span>
+              <span class="head-gem south"></span>
+            </div>
+            <div class="rpg-panel-body">
+              <div id="server-list" class="server-list"></div>
+              <div class="warnet-ticker">
+                <span class="ticker-badge">INFO</span>
+                <span id="warnet-status-text">Event Double Drop Kawat Tembaga &amp; Bijih Besi Aktif!</span>
+              </div>
+              <div class="title-controls-guide">
+                <div class="guide-title">KONTROL PETUALANG (PC &amp; HP)</div>
+                <div class="guide-grid">
+                  <span><kbd>WASD</kbd> / Analog Gerak</span>
+                  <span><kbd>Spasi</kbd>/<kbd>Klik</kbd> Serang</span>
+                  <span><kbd>Q</kbd> Ganti Kutub N/S</span>
+                  <span><kbd>1-4</kbd> Skill Magnet</span>
+                  <span><kbd>5-6</kbd> Ramuan</span>
+                  <span><kbd>7</kbd> Pindai IPAS</span>
+                  <span><kbd>F</kbd> NPC/Portal/Loot</span>
+                  <span><kbd>E/I/C/K</kbd> Menu RPG</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Kanan: Buat / Lanjutkan Karakter -->
+          <div class="rpg-panel title-panel">
+            <div class="rpg-panel-head">
+              <span class="head-gem north"></span>
+              <span>GERBANG KARAKTER</span>
+              <span class="head-gem south"></span>
+            </div>
+            <div class="rpg-panel-body">
+              <div id="continue-box" class="continue-box hidden"></div>
+
+              <div class="char-creator">
+                <div class="creator-top-row">
+                  <div class="creator-preview-frame">
+                    <canvas id="title-hero-preview" width="96" height="96"></canvas>
+                    <div class="preview-pedestal"></div>
+                  </div>
+                  <div class="creator-inputs">
+                    <label class="pixel-label" for="hero-name-input">NAMA PETUALANG</label>
+                    <input id="hero-name-input" class="pixel-input" type="text" maxlength="16" value="FaradayJr" placeholder="Nama karakter..." />
+                    <label class="pixel-label" for="guild-select">TAG GUILD WARNET</label>
+                    <select id="guild-select" class="pixel-select">
+                      <option value="GARUDA">[GARUDA] Ksatria Nusantara</option>
+                      <option value="FARADAY">[FARADAY] Peneliti Medan</option>
+                      <option value="LORENTZ">[LORENTZ] Penempa Kilat</option>
+                      <option value="WARNET07">[WARNET07] Anak Billing</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pixel-label" style="margin-top: 10px;">PILIH JOB / KELAS</div>
+                <div id="class-cards" class="class-cards"></div>
+
+                <div class="title-actions">
+                  <button id="btn-install-pwa" class="rpg-btn south hidden" title="Pasang sebagai aplikasi standalone (bisa dimainkan offline)">
+                    PASANG APP (PWA)
+                  </button>
+                  <button id="btn-start-new" class="rpg-btn primary lg">
+                    <span class="btn-shine"></span>
+                    MULAI PETUALANGAN BARU
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. IN-GAME WORLD & BESPOKE HUD ==================== -->
+    <section id="game-screen" class="screen">
+      <canvas id="world-canvas"></canvas>
+
+      <div id="hud-layer">
+        <!-- TOP-LEFT: Hero Crest & Polarity Core -->
+        <div id="hud-hero" class="hud-widget">
+          <div class="hero-crest-frame">
+            <div class="portrait-socket">
+              <canvas id="hud-portrait-canvas" width="56" height="56"></canvas>
+              <div id="hud-level-badge" class="level-diamond">1</div>
+            </div>
+
+            <div class="hero-vitals-panel">
+              <div class="hero-identity-row">
+                <span id="hud-guild-tag" class="guild-tag">[GARUDA]</span>
+                <span id="hud-hero-name" class="hero-name">FaradayJr</span>
+                <span id="hud-class-badge" class="class-pill">Ksatria</span>
+              </div>
+
+              <div class="bar-row">
+                <span class="bar-label hp">HP</span>
+                <div class="pixel-bar hp-bar">
+                  <div id="hud-hp-fill" class="pixel-bar-fill"></div>
+                  <span id="hud-hp-text" class="pixel-bar-text">120 / 120</span>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <span class="bar-label mp">FLK</span>
+                <div class="pixel-bar mp-bar">
+                  <div id="hud-mp-fill" class="pixel-bar-fill"></div>
+                  <span id="hud-mp-text" class="pixel-bar-text">60 / 60</span>
+                </div>
+              </div>
+
+              <div class="hero-quick-stats">
+                <span title="Attack Power">ATK <b id="hud-stat-atk">14</b></span>
+                <span title="Kekuatan Medan Magnet (Tesla)">TSL <b id="hud-stat-tesla">12</b></span>
+                <span title="Defense">DEF <b id="hud-stat-def">6</b></span>
+                <span id="hud-sp-indicator" class="sp-pill hidden">+3 POIN!</span>
+              </div>
+            </div>
+
+            <!-- Interactive Polarity Core Switcher -->
+            <button id="btn-polarity-switch" class="polarity-core north" title="Ganti Kutub Magnet [Q] — Berlawanan = Tarik & Crit 1.5x | Sama = Tolak Mundur!">
+              <div class="pole-ring"></div>
+              <div id="polarity-letter" class="pole-letter">N</div>
+              <div id="polarity-label" class="pole-name">UTARA</div>
+              <div class="pole-key">[Q]</div>
+            </button>
+          </div>
+
+          <!-- Active Quest Mini Tracker -->
+          <div id="hud-quest-tracker" class="quest-tracker-pill">
+            <span class="quest-pin">!</span>
+            <span id="hud-quest-text">Bicara dengan Master Faraday di Kota Magnesia</span>
+          </div>
+        </div>
+
+        <!-- TOP-CENTER: Boss Bar & Zone Transition Banner -->
+        <div id="hud-top-center">
+          <div id="hud-zone-banner" class="zone-banner hidden">
+            <div class="zone-banner-deco">◆ WILAYAH ◆</div>
+            <div id="zone-banner-title" class="zone-banner-title">Kota Batu Magnesia</div>
+            <div id="zone-banner-sub" class="zone-banner-sub">Zona Aman • Pusat Petualang</div>
+          </div>
+
+          <div id="hud-boss-bar" class="boss-bar-frame hidden">
+            <div class="boss-bar-top">
+              <span id="boss-name-label" class="boss-name">Raja Magnetit Agung</span>
+              <span id="boss-material-badge" class="boss-mat-badge">Feromagnetik</span>
+              <span id="boss-polarity-badge" class="boss-pole-badge north">KUTUB UTARA [N]</span>
+            </div>
+            <div class="pixel-bar boss-hp">
+              <div id="boss-hp-fill" class="pixel-bar-fill"></div>
+              <span id="boss-hp-text" class="pixel-bar-text">1500 / 1500</span>
+            </div>
+            <div id="boss-mechanic-hint" class="boss-hint">Gunakan kutub berlawanan [S] untuk Tarik &amp; Crit, atau sama [N] untuk Tolak!</div>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT: Radar Minimap, Compass & Warnet Info -->
+        <div id="hud-radar" class="hud-widget">
+          <div class="radar-frame">
+            <div class="radar-header">
+              <span id="hud-zone-name" class="zone-name">Kota Magnesia</span>
+              <span id="hud-channel-tag" class="channel-tag">CH-1</span>
+            </div>
+            <div class="radar-body">
+              <div class="minimap-wrap">
+                <canvas id="minimap-canvas" width="144" height="108"></canvas>
+                <div class="minimap-crosshair"></div>
+              </div>
+              <div class="radar-side">
+                <div class="compass-widget" title="Kompas Medan Magnet — Selalu menunjuk Utara &amp; bergetar dekat Boss!">
+                  <canvas id="compass-canvas" width="52" height="52"></canvas>
+                  <div class="compass-tag">KOMPAS</div>
+                </div>
+                <div class="gold-counter" title="Koin Magma">
+                  <span class="coin-dot"></span>
+                  <span id="hud-gold">150</span>
+                </div>
+                <div id="hud-coords" class="coords-text">[24, 18]</div>
+              </div>
+            </div>
+            <div class="warnet-billing-strip">
+              <span class="billing-dot"></span>
+              <span>BILLING WARNET: <b id="hud-online-count">142</b> ONLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM-LEFT: Warnet Chat & Combat Log -->
+        <div id="hud-chat" class="hud-widget">
+          <div class="chat-frame">
+            <div class="chat-tabs">
+              <button class="chat-tab active" data-tab="all">Semua</button>
+              <button class="chat-tab" data-tab="combat">Tempur</button>
+              <button class="chat-tab" data-tab="world">Warnet</button>
+              <button class="chat-tab" data-tab="ipas">IPAS</button>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-input-row">
+              <span class="chat-prompt">[Dunia]&gt;</span>
+              <input id="chat-input" type="text" maxlength="80" placeholder="Ketik pesan / /help..." autocomplete="off" />
+            </form>
+          </div>
+        </div>
+
+        <!-- BOTTOM-CENTER: Context Prompt, Hotbar & EXP Bar -->
+        <div id="hud-bottom-center" class="hud-widget">
+          <div id="interact-prompt" class="interact-prompt hidden">
+            <kbd>F</kbd> <span id="interact-prompt-text">Bicara dengan NPC</span>
+          </div>
+
+          <div class="hotbar-dock">
+            <div id="skill-hotbar" class="skill-hotbar"></div>
+          </div>
+
+          <div class="exp-ribbon-wrap">
+            <span class="exp-tag">EXP</span>
+            <div class="exp-track">
+              <div id="hud-exp-fill" class="exp-fill"></div>
+              <div class="exp-segments"></div>
+              <span id="hud-exp-text" class="exp-text">0 / 100 (0.0%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT-EDGE: Ornate Medallion Menu Dock -->
+        <div id="hud-dock" class="hud-widget">
+          <button class="dock-btn" data-modal="equip" title="Perlengkapan &amp; Status [E]">
+            <span class="dock-icon" data-icon="armor"></span>
+            <span class="dock-label">Equip</span>
+            <kbd>E</kbd>
+            <span id="dock-badge-sp" class="dock-badge hidden">!</span>
+          </button>
+          <button class="dock-btn" data-modal="inventory" title="Tas Penyimpanan [I]">
+            <span class="dock-icon" data-icon="bag"></span>
+            <span class="dock-label">Tas</span>
+            <kbd>I</kbd>
+          </button>
+          <button class="dock-btn highlight" data-modal="forge" title="Bengkel Pembuatan Magnet [C]">
+            <span class="dock-icon" data-icon="anvil"></span>
+            <span class="dock-label">Bengkel</span>
+            <kbd>C</kbd>
+          </button>
+          <button class="dock-btn" data-modal="quests" title="Daftar Misi &amp; Quest [L]">
+            <span class="dock-icon" data-icon="scroll"></span>
+            <span class="dock-label">Misi</span>
+            <kbd>L</kbd>
+            <span id="dock-badge-quest" class="dock-badge hidden">!</span>
+          </button>
+          <button class="dock-btn" data-modal="codex" title="Kodex IPAS Magnet &amp; Bestiary [K]">
+            <span class="dock-icon" data-icon="book"></span>
+            <span class="dock-label">Kodex</span>
+            <kbd>K</kbd>
+          </button>
+          <button class="dock-btn" data-modal="ranking" title="Papan Peringkat Warnet [P]">
+            <span class="dock-icon" data-icon="trophy"></span>
+            <span class="dock-label">Rank</span>
+            <kbd>P</kbd>
+          </button>
+          <button id="btn-audio-toggle" class="dock-btn" title="Musik &amp; SFX Chiptune [M]">
+            <span class="dock-icon" data-icon="sound"></span>
+            <span class="dock-label" id="audio-label">Suara</span>
+            <kbd>M</kbd>
+          </button>
+          <button id="btn-save-now" class="dock-btn" title="Simpan Progres Sekarang">
+            <span class="dock-icon" data-icon="save"></span>
+            <span class="dock-label">Simpan</span>
+          </button>
+        </div>
+
+        <!-- ANDROID / LAYAR SENTUH: Virtual D-Pad & Action Buttons (Hanya muncul di @media (pointer: coarse)) -->
+        <div id="touch-controls" class="touch-controls" aria-label="Kontrol Sentuh">
+          <div id="touch-dpad" class="touch-dpad">
+            <div class="dpad-cross"></div>
+            <div id="touch-dpad-knob" class="touch-dpad-knob"></div>
+          </div>
+
+          <div id="touch-actions" class="touch-actions">
+            <button type="button" id="touch-btn-interact" class="touch-btn act-interact" data-taction="interact">AKSI</button>
+            <button type="button" class="touch-btn act-pole-switch" data-taction="poleSwitch">N/S</button>
+            <button type="button" class="touch-btn act-skill" data-taction="pole">WAVE</button>
+            <button type="button" class="touch-btn act-flux" data-taction="flux">FLUKS</button>
+            <button type="button" class="touch-btn act-electro" data-taction="electro">PETIR</button>
+            <button type="button" class="touch-btn act-attack" data-taction="attack">SERANG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CUSTOM RPG MODAL WINDOWS ==================== -->
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal-window" class="rpg-panel modal-window">
+          <div class="rpg-panel-head modal-head">
+            <div class="head-title-wrap">
+              <span class="head-gem north"></span>
+              <span id="modal-title">JENDELA RPG</span>
+              <span class="head-gem south"></span>
+            </div>
+            <button id="modal-close-btn" class="modal-close-btn" title="Tutup [ESC]">✕</button>
+          </div>
+          <div id="modal-body" class="rpg-panel-body modal-body"></div>
+        </div>
+      </div>
+
+      <!-- Hover Item / Skill Pixel Tooltip -->
+      <div id="tooltip-box" class="pixel-tooltip hidden"></div>
+    </section>
+
+    <!-- Global Toast Overlay (terlihat di Login, Menu Utama, dan Dalam Game) -->
+    <div id="hud-toasts" class="hud-toasts"></div>
+  </div>
+
+  <!-- Classic Script Tags: berjalan lancar baik via file://, Electron, Capacitor, maupun HTTPS -->
+  <script src="./src/config/firebaseConfig.js"></script>
+  <script src="./src/core/pixelArt.js"></script>
+  <script src="./src/core/audio.js"></script>
+  <script src="./src/data/items.js"></script>
+  <script src="./src/data/monsters.js"></script>
+  <script src="./src/data/quests.js"></script>
+  <script src="./src/data/maps.js"></script>
+  <script src="./src/core/storage.js"></script>
+  <script src="./src/engine/input.js"></script>
+  <script src="./src/engine/world.js"></script>
+  <script src="./src/engine/warnetSim.js"></script>
+  <script src="./src/engine/combat.js"></script>
+  <script src="./src/ui/hud.js"></script>
+  <script src="./src/ui/modals.js"></script>
+  <script src="./src/ui/title.js"></script>
+  <script src="./src/ui/auth.js"></script>
+  <script src="./src/engine/game.js"></script>
+  <script src="./src/core/cloud.js"></script>
+  <script src="./src/main.js"></script>
+</body>
+</html>

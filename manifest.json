@@ -1,0 +1,33 @@
+{
+  "name": "Magnesia Chronicles — MMORPG Pixel IPAS",
+  "short_name": "Magnesia RPG",
+  "description": "Game MMORPG 2D pixel bergaya warnet klasik untuk materi Magnet IPAS Kurikulum Merdeka.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070910",
+  "theme_color": "#161d31",
+  "lang": "id",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
