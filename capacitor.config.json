@@ -1,0 +1,13 @@
+{
+  "appId": "com.magnesia.chronicles",
+  "appName": "Magnesia Chronicles",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#070910",
+    "allowMixedContent": false
+  }
+}

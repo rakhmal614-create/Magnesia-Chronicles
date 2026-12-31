@@ -1,0 +1,462 @@
+/* ==========================================================================
+   MAGNESIA CHRONICLES — Custom RPG Windows, Paper-Doll, Forge & Kodex IPAS
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 14, 0.74);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-window {
+  width: min(860px, 95vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-head {
+  justify-content: space-between;
+}
+
+.head-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close-btn {
+  width: 26px;
+  height: 24px;
+  background: #611d29;
+  border: 2px solid #ff8c97;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.modal-close-btn:hover {
+  background: #a32c3f;
+}
+
+.modal-body {
+  overflow-y: auto;
+  max-height: calc(88vh - 46px);
+  touch-action: pan-y;
+}
+
+@media (max-width: 560px) {
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .paperdoll-stage {
+    padding: 8px;
+    grid-template-columns: 68px 1fr 68px;
+    gap: 6px;
+  }
+
+  .forge-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== PAPER-DOLL EQUIP & STATUS ==================== */
+.equip-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .equip-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.paperdoll-stage {
+  position: relative;
+  padding: 14px;
+  background:
+    radial-gradient(circle at center, rgba(56, 152, 255, 0.14), transparent 65%),
+    var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: grid;
+  grid-template-columns: 84px 1fr 84px;
+  gap: 10px;
+  align-items: center;
+}
+
+.doll-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doll-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.doll-avatar-box {
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, #1f2b4f, #090d18);
+  border: 2px solid var(--gold-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equip-slot-card {
+  padding: 5px;
+  background: #101526;
+  border: 2px solid var(--iron-mid);
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.equip-slot-card:hover {
+  border-color: var(--gold-bright);
+}
+
+.equip-slot-card img {
+  width: 32px;
+  height: 32px;
+}
+
+.slot-type-lbl {
+  font-size: 8px;
+  color: var(--text-muted);
+}
+
+.slot-item-lbl {
+  font-size: 8px;
+  color: #fff;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-panel {
+  padding: 12px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-alloc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  background: #13192b;
+  border: 1px solid var(--iron-dark);
+}
+
+.stat-name {
+  font-size: 11px;
+  color: var(--gold-bright);
+}
+.stat-sub {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* ==================== INVENTORY BAG GRID ==================== */
+.bag-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.tab-pill {
+  padding: 5px 10px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tab-pill.active {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  background: #232d4c;
+}
+
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.bag-item-card {
+  padding: 8px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.08s;
+}
+
+.bag-item-card:hover {
+  transform: translateY(-2px);
+  background: #151d33;
+}
+
+.bag-item-icon {
+  width: 38px;
+  height: 38px;
+  background: #080b14;
+  border: 1px solid var(--iron-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bag-item-icon img {
+  width: 32px;
+  height: 32px;
+}
+
+.bag-item-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.bag-item-name {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bag-item-sub {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Rarity Borders */
+.rarity-common { border-color: #6b7694; }
+.rarity-uncommon { border-color: var(--rarity-uncommon); }
+.rarity-rare { border-color: var(--rarity-rare); }
+.rarity-epic { border-color: var(--rarity-epic); }
+.rarity-mythic { border-color: var(--rarity-mythic); box-shadow: inset 0 0 10px rgba(255, 159, 67, 0.2); }
+
+/* ==================== BENGKEL MAGNET (INTERACTIVE FORGE) ==================== */
+.forge-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.forge-tab-btn {
+  padding: 9px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.forge-tab-btn.active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(180deg, #362816, #17120c);
+  color: var(--gold-bright);
+}
+
+.forge-workspace {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .forge-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.forge-stage {
+  padding: 12px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.forge-canvas-box {
+  border: 2px solid var(--gold-dark);
+  background: #070a12;
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+}
+
+.forge-recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipe-card {
+  padding: 9px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.recipe-card.selected {
+  border-color: var(--gold-bright);
+  background: #1b243f;
+}
+
+.recipe-card img {
+  width: 34px;
+  height: 34px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #11172a;
+  border: 1px solid var(--iron-dark);
+}
+
+/* ==================== NPC DIALOG, SHOP, KODEX IPAS & RANKING ==================== */
+.npc-dialog-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.npc-portrait-big {
+  width: 84px;
+  height: 84px;
+  background: radial-gradient(circle, #2a3763, #090c16);
+  border: 3px solid var(--gold-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.npc-speech-box {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.codex-card {
+  padding: 10px;
+  background: var(--bg-inset);
+  border: 2px solid var(--iron-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codex-card.locked {
+  opacity: 0.55;
+}
+
+.codex-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.codex-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 9px;
+  border: 1px solid currentColor;
+}
+.codex-badge.ferro { color: #ff7a88; }
+.codex-badge.nonmag { color: #a7b4d4; }
+.codex-badge.electro { color: #70d6ff; }
+
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rank-table th,
+.rank-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--iron-dark);
+  text-align: left;
+  font-size: 10px;
+}
+
+.rank-table th {
+  color: var(--gold-bright);
+  background: #101526;
+}
+
+.rank-row-me {
+  background: rgba(255, 211, 105, 0.14);
+  color: #fffbe8;
+}
+
+.quiz-box {
+  padding: 12px;
+  background: #10162b;
+  border: 2px solid var(--south-core);
+  margin-bottom: 12px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}

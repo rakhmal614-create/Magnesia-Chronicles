@@ -1,0 +1,42 @@
+{
+  "name": "magnesia-chronicles",
+  "version": "2.0.0",
+  "description": "Magnesia Chronicles — Game MMORPG 2D Pixel Lintas Platform (Web, Windows .exe, Android .apk) Materi Magnet IPAS.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable",
+    "cap:sync": "npx cap sync android"
+  },
+  "build": {
+    "appId": "com.magnesia.chronicles",
+    "productName": "Magnesia Chronicles",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "www/**/*",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "www/icons/icon-512.png"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}
