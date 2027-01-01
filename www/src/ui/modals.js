@@ -10,6 +10,14 @@
   let forgeTab = 'gosok';
   let codexTab = 'bestiary';
   let activeNpcId = null;
+  let npcDialogState = {
+    npcId: null,
+    mode: 'greeting', // 'greeting' | 'topic' | 'quiz' | 'sort'
+    topicId: null,
+    quizFeedback: null,
+    sortIndex: 0,
+    sortFeedback: null
+  };
 
   // Interactive Forge states
   let rubProgress = 0; // 0..5 strokes
@@ -68,7 +76,19 @@
       }
       if (MC.Input) MC.Input.reset();
       activeModal = type;
-      if (type === 'npc' && extra) activeNpcId = extra;
+      if (type === 'npc' && extra) {
+        activeNpcId = extra;
+        if (npcDialogState.npcId !== extra) {
+          npcDialogState = {
+            npcId: extra,
+            mode: 'greeting',
+            topicId: null,
+            quizFeedback: null,
+            sortIndex: 0,
+            sortFeedback: null
+          };
+        }
+      }
       document.getElementById('modal-backdrop').classList.remove('hidden');
       this.render();
     },
@@ -1014,14 +1034,87 @@
       `;
     },
 
-    /* -------------------- 7. NPC DIALOG & SHOP -------------------- */
+    /* -------------------- 7. NPC DIALOG INTERAKTIF IPAS & SHOP -------------------- */
     renderNpc(el) {
       const mapObj = MC.Maps.get(MC.Game.state.mapId);
       const npc = mapObj.npcs.find((n) => n.id === activeNpcId) || mapObj.npcs[0];
       if (!npc) return;
 
       const npcQuests = MC.Quests.LIST.filter((q) => q.giver === npc.id);
-      const p = MC.Game.state.player;
+      const dlg = MC.NPCs && MC.NPCs.getDialog(npc.id);
+      const state = MC.Game.state;
+      const p = state.player;
+      const stats = MC.Combat.getPlayerStats(p);
+
+      // Determine speech bubble content based on interactive selection
+      let speechTitle = 'SAPAAN PETUALANG';
+      let speechHtml = `"${npc.greeting}"`;
+
+      if (dlg && npcDialogState.mode === 'topic') {
+        const t = (dlg.topics || []).find((x) => x.id === npcDialogState.topicId) || dlg.topics[0];
+        if (t) {
+          speechTitle = `MATERI IPAS: ${t.title.toUpperCase()}`;
+          speechHtml = t.text;
+        }
+      } else if (dlg && npcDialogState.mode === 'quiz' && dlg.quiz) {
+        speechTitle = `TANTANGAN IPAS ${npc.name.toUpperCase()}`;
+        const qz = dlg.quiz;
+        const alreadyDone = Boolean(state.npcQuizDone && state.npcQuizDone[npc.id]);
+        speechHtml = `
+          <div style="font-weight:700;color:#ffe07d;margin-bottom:6px;">${qz.question}</div>
+          <div class="npc-quiz-grid">
+            ${qz.options
+              .map(
+                (opt, idx) => `
+              <button class="rpg-btn ${alreadyDone && idx === qz.answer ? 'success' : ''}" style="justify-content:flex-start;text-align:left;padding:6px 9px;font-size:10px;" data-npc-quiz="${idx}" ${alreadyDone ? 'disabled' : ''}>
+                ${String.fromCharCode(65 + idx)}. ${opt}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+          ${
+            alreadyDone
+              ? `<div style="margin-top:8px;padding:6px 8px;background:#11261a;border:1px solid #5ce67e;color:#7ef2a6;font-size:9px;">
+                   <b>Sudah Diselesaikan!</b> ${qz.explain}
+                 </div>`
+              : npcDialogState.quizFeedback
+              ? `<div style="margin-top:8px;padding:6px 8px;background:#2b1116;border:1px solid #ff6b81;color:#ff9aa5;font-size:9px;">
+                   ${npcDialogState.quizFeedback}
+                 </div>`
+              : ''
+          }
+        `;
+      } else if (dlg && npcDialogState.mode === 'sort' && dlg.sortGame) {
+        speechTitle = 'EKSPERIMEN SORTIR BENDA MAGNETIS';
+        const items = dlg.sortGame;
+        const sortDone = Boolean(state.npcSortDone && state.npcSortDone[npc.id]);
+        if (sortDone || npcDialogState.sortIndex >= items.length) {
+          speechHtml = `
+            <div style="color:#5ce67e;font-weight:700;">Eksperimen Selesai!</div>
+            <div style="margin-top:4px;font-size:10px;">Kamu sudah berhasil mengelompokkan benda Magnetis (Feromagnetik: Besi, Nikel, Kobalt) dan Non-Magnetis (Plastik, Tembaga)!</div>
+          `;
+        } else {
+          const cur = items[npcDialogState.sortIndex];
+          speechHtml = `
+            <div style="font-size:10px;color:#9ed0ff;">Benda ke-${npcDialogState.sortIndex + 1} dari ${items.length}:</div>
+            <div style="margin:6px 0;padding:8px 10px;background:#121a33;border:2px solid #ffd369;color:#ffe07d;font-weight:700;font-size:12px;">
+              ${cur.name}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="rpg-btn north" data-sort-ans="true">Ditarik Magnet (Magnetis)</button>
+              <button class="rpg-btn south" data-sort-ans="false">Tidak Ditarik (Non-Magnetis)</button>
+            </div>
+            ${
+              npcDialogState.sortFeedback
+                ? `<div style="margin-top:7px;font-size:9px;color:${npcDialogState.sortFeedback.ok ? '#7ef2a6' : '#ff8a95'};">${npcDialogState.sortFeedback.text}</div>`
+                : ''
+            }
+          `;
+        }
+      }
+
+      const healCd = Math.ceil(state.npcHealCooldown || 0);
 
       el.innerHTML = `
         <div class="npc-dialog-layout">
@@ -1029,10 +1122,50 @@
             <img src="${MC.PixelArt.getIconUrl(npc.sprite, 4)}" width="64" height="64" alt="${npc.name}" />
           </div>
           <div class="npc-speech-box">
-            <div style="color:#ffd369;font-weight:700;font-size:12px;">${npc.name} <span style="color:#70d6ff;font-size:9px;">(${npc.title})</span></div>
-            <p style="margin-top:6px;color:#eef3ff;">"${npc.greeting}"</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="color:#ffd369;font-weight:700;font-size:12px;">${npc.name} <span style="color:#70d6ff;font-size:9px;">(${npc.title})</span></div>
+              <span class="npc-topic-badge">${speechTitle}</span>
+            </div>
+            <div style="margin-top:7px;color:#eef3ff;">${speechHtml}</div>
           </div>
         </div>
+
+        ${
+          dlg
+            ? `<div class="npc-actions-bar">
+                 <button class="tab-pill ${npcDialogState.mode === 'greeting' ? 'active' : ''}" data-npc-mode="greeting">Sapaan</button>
+                 ${(dlg.topics || [])
+                   .map(
+                     (t) =>
+                       `<button class="tab-pill ${npcDialogState.mode === 'topic' && npcDialogState.topicId === t.id ? 'active' : ''}" data-npc-topic="${t.id}">Tanya: ${t.label}</button>`
+                   )
+                   .join('')}
+                 ${
+                   dlg.sortGame
+                     ? `<button class="tab-pill ${npcDialogState.mode === 'sort' ? 'active' : ''}" data-npc-mode="sort">Eksperimen Sortir ${state.npcSortDone && state.npcSortDone[npc.id] ? '✓' : '★'}</button>`
+                     : ''
+                 }
+                 ${
+                   dlg.quiz
+                     ? `<button class="tab-pill ${npcDialogState.mode === 'quiz' ? 'active' : ''}" data-npc-mode="quiz">Uji IPAS Magnet ${state.npcQuizDone && state.npcQuizDone[npc.id] ? '✓' : '(Hadiah!)'}</button>`
+                     : ''
+                 }
+               </div>`
+            : ''
+        }
+
+        ${
+          dlg && dlg.canHealHpOnly
+            ? `<div style="margin-bottom:12px;padding:8px 10px;background:#0e1d17;border:2px solid #2f9e59;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                 <div style="font-size:10px;color:#b8f7cd;">
+                   <b>P3K Medan (HP Saja):</b> Memulihkan +60% HP secara gratis tanpa mengisi MP (Fluks).
+                 </div>
+                 <button id="btn-npc-heal-hp" class="rpg-btn success" ${healCd > 0 || p.hp >= stats.maxHp ? 'disabled' : ''}>
+                   ${p.hp >= stats.maxHp ? 'HP Penuh' : healCd > 0 ? `Tunggu ${healCd}s` : 'Rawat Luka HP'}
+                 </button>
+               </div>`
+            : ''
+        }
 
         ${
           npcQuests.length > 0
@@ -1082,7 +1215,7 @@
                     .map((id) => {
                       const it = MC.Items.get(id);
                       return `
-                        <div class="bag-item-card rarity-${it.rarity}" title="${it.desc}">
+                        <div class="bag-item-card rarity-${it.rarity}" data-tip="${buildItemTip(it).replace(/"/g, '&quot;')}">
                           <div class="bag-item-icon"><img src="${MC.PixelArt.getIconUrl(it.icon, 2)}" alt="${it.name}" /></div>
                           <div class="bag-item-meta">
                             <div class="bag-item-name" style="color:${rarityColor(it.rarity)}">${it.name}</div>
@@ -1098,6 +1231,92 @@
             : ''
         }
       `;
+
+      // Interactive topic buttons
+      el.querySelectorAll('[data-npc-topic]').forEach((b) => {
+        b.addEventListener('click', () => {
+          MC.Audio.sfx('click');
+          npcDialogState.mode = 'topic';
+          npcDialogState.topicId = b.dataset.npcTopic;
+          const t = (dlg.topics || []).find((x) => x.id === npcDialogState.topicId);
+          if (t) {
+            MC.HUD.addChat('ipas', `[${npc.name}] ${t.title}: ${t.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}`);
+          }
+          this.render();
+        });
+      });
+
+      el.querySelectorAll('[data-npc-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          MC.Audio.sfx('click');
+          npcDialogState.mode = b.dataset.npcMode;
+          npcDialogState.quizFeedback = null;
+          npcDialogState.sortFeedback = null;
+          this.render();
+        });
+      });
+
+      // NPC Quiz handler
+      el.querySelectorAll('[data-npc-quiz]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const picked = parseInt(b.dataset.npcQuiz, 10);
+          const qz = dlg.quiz;
+          if (picked === qz.answer) {
+            state.npcQuizDone[npc.id] = true;
+            state.player.gold += qz.rewardGold || 25;
+            MC.Game.gainExp(qz.rewardExp || 30);
+            MC.Audio.sfx('quest');
+            MC.HUD.showToast(`BENAR! +${qz.rewardExp} EXP & +${qz.rewardGold} Koin!`);
+            MC.Game.saveCrucial('npc_quiz', false);
+            this.render();
+          } else {
+            MC.Audio.sfx('repel');
+            npcDialogState.quizFeedback = 'Belum tepat! Coba tanya topik materi di atas dulu ya.';
+            this.render();
+          }
+        });
+      });
+
+      // Lyra Sort Mini-Game handler
+      el.querySelectorAll('[data-sort-ans]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const ans = b.dataset.sortAns === 'true';
+          const items = dlg.sortGame;
+          const cur = items[npcDialogState.sortIndex];
+          if (!cur) return;
+          if (ans === cur.isMag) {
+            MC.Audio.sfx('pickup');
+            npcDialogState.sortIndex++;
+            npcDialogState.sortFeedback = { ok: true, text: `Benar! ${cur.note}` };
+            if (npcDialogState.sortIndex >= items.length) {
+              state.npcSortDone[npc.id] = true;
+              state.player.gold += 35;
+              MC.Game.addItemToBag('p_hp_small', 1);
+              MC.Audio.sfx('quest');
+              MC.HUD.showToast('Eksperimen Selesai! +35 Koin & +1 Ramuan Merah HP!');
+              MC.Game.saveCrucial('npc_sort', false);
+            }
+          } else {
+            MC.Audio.sfx('repel');
+            npcDialogState.sortFeedback = { ok: false, text: `Kurang tepat! Petunjuk: ${cur.note}` };
+          }
+          this.render();
+        });
+      });
+
+      // Field NPC HP-only Heal handler
+      const healBtn = document.getElementById('btn-npc-heal-hp');
+      if (healBtn) {
+        healBtn.addEventListener('click', () => {
+          const gain = Math.round(stats.maxHp * 0.6);
+          p.hp = Math.min(stats.maxHp, p.hp + gain);
+          state.npcHealCooldown = 25;
+          MC.Audio.sfx('potion');
+          MC.Combat.addFloatText(p.x, p.y - 24, `+${gain} HP (P3K)`, '#5ce67e', 1.1);
+          MC.HUD.showToast(`HP dirawat oleh ${npc.name}! (MP tidak terisi otomatis)`);
+          this.render();
+        });
+      }
 
       el.querySelectorAll('[data-npc-claim]').forEach((b) => {
         b.addEventListener('click', () => {

@@ -389,6 +389,33 @@
   line-height: 1.55;
 }
 
+.npc-topic-badge {
+  padding: 2px 7px;
+  background: rgba(56, 152, 255, 0.16);
+  border: 1px solid var(--south-core);
+  color: #8ac7ff;
+  font-size: 8px;
+}
+
+.npc-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.npc-quiz-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .npc-quiz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .codex-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

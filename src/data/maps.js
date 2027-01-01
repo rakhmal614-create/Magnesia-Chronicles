@@ -150,8 +150,8 @@
         {
           id: 'budi',
           name: 'Pak Budi Warnet',
-          title: 'Toko Ramuan & Perlengkapan',
-          sprite: 'npc_lorentz',
+          title: 'Toko Ramuan & Pengamat Teknologi',
+          sprite: 'npc_budi',
           tx: 17,
           ty: 19,
           shopItems: [
@@ -167,7 +167,7 @@
             'h_miner'
           ],
           greeting:
-            'Yo anak warnet! Sedia Ramuan HP, Fluks MP, Batu Pulang, sama perlengkapan awal biar nggak gampang KO pas nge-hunt!'
+            'Yo anak warnet! Sedia Ramuan HP, Fluks MP, Batu Pulang, sama perlengkapan awal. Mau bahas gimana magnet dipakai di headset & komputer warnet juga bisa!'
         }
       ],
       portals: [
@@ -199,7 +199,18 @@
       bgm: 'field',
       safeZone: false,
       grid: IRON_FIELD_GRID,
-      npcs: [],
+      npcs: [
+        {
+          id: 'mira',
+          name: 'Asisten Lab Mira',
+          title: 'Peneliti Lapangan Feromagnetik',
+          sprite: 'npc_mira',
+          tx: 5,
+          ty: 13,
+          greeting:
+            'Hai petualang! Aku meneliti perbedaan besi lunak & baja di Padang Serbuk Besi ini. Kalau HP-mu berkurang kena Slime Besi, aku juga bisa bantu P3K khusus HP lho!'
+        }
+      ],
       portals: [
         {
           tx: 2,
@@ -244,7 +255,18 @@
       bgm: 'field',
       safeZone: false,
       grid: NONMAG_FOREST_GRID,
-      npcs: [],
+      npcs: [
+        {
+          id: 'reno',
+          name: 'Insinyur Reno',
+          title: 'Ahli Tembaga & Elektromagnet',
+          sprite: 'npc_reno',
+          tx: 5,
+          ty: 13,
+          greeting:
+            'Selamat datang di Hutan Non-Magnetis! Awas, Phantom Tembaga itu tidak ketarik magnet lho—tapi kawat tembaganya penting buat rakit Elektromagnet!'
+        }
+      ],
       portals: [
         {
           tx: 2,
@@ -288,7 +310,18 @@
       bgm: 'boss',
       safeZone: false,
       grid: CITADEL_GRID,
-      npcs: [],
+      npcs: [
+        {
+          id: 'tesla',
+          name: 'Komandan Tesla',
+          title: 'Pengawal Gerbang Dinamo',
+          sprite: 'npc_tesla',
+          tx: 20,
+          ty: 26,
+          greeting:
+            'Di depan sana bersemayam Raja Magnetit Agung dengan perisai dinamo raksasanya! Yuk diskusi strategi & prinsip dinamo sebelum kamu maju!'
+        }
+      ],
       portals: [
         {
           tx: 22,

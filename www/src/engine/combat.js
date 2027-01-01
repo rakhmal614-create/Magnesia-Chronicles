@@ -415,6 +415,31 @@
       }
     },
 
+    castHeal() {
+      const state = MC.Game.state;
+      const p = state.player;
+      const stats = this.getPlayerStats(p);
+      if (p.cd.heal > 0) return;
+      if (p.hp >= stats.maxHp) {
+        MC.HUD.showToast('HP masih penuh!');
+        return;
+      }
+      const mpCost = 12;
+      if (p.mp < mpCost) {
+        MC.HUD.showToast('Energi Fluks (MP) tidak cukup! Pakai Ramuan Merah [5] atau Ramuan Biru [6].');
+        return;
+      }
+      p.mp -= mpCost;
+      p.cd.heal = 5.0;
+      const healAmount = Math.round(45 + stats.tesla * 1.15);
+      const before = p.hp;
+      p.hp = Math.min(stats.maxHp, p.hp + healAmount);
+      const gained = Math.max(1, Math.round(p.hp - before));
+      MC.Audio.sfx('potion');
+      this.spawnParticles(p.x, p.y, '#5ce67e', 14, 90);
+      this.addFloatText(p.x, p.y - 26, `+${gained} HP`, '#5ce67e', 1.15);
+    },
+
     castScan() {
       const state = MC.Game.state;
       const p = state.player;
@@ -666,15 +691,21 @@
       const dmg = Math.max(2, rawAtk - Math.floor(stats.def * 0.7));
       p.hp = Math.max(0, p.hp - dmg);
       p.invuln = 0.42;
+      // Saat kena damage: HP bisa mulai pulih setelah jeda singkat (atau tekan [H]/[5]),
+      // sedangkan MP/FLK ditahan lebih lama agar tidak langsung ikut pulih!
+      p.hpRegenDelay = 2.5;
+      p.mpRegenDelay = 7.5;
       MC.World.triggerShake(4, 0.14);
       this.addFloatText(p.x, p.y - 22, `-${dmg}`, '#ff5e73', 1.1);
       MC.Audio.sfx('hit');
 
       if (p.hp <= 0) {
-        p.hp = Math.round(stats.maxHp * 0.75);
-        p.mp = Math.round(stats.maxMp * 0.75);
-        MC.HUD.showToast('HP habis! Kamu dipulangkan ke Monumen Kota Magnesia!');
-        MC.HUD.addChat('sys', '[SISTEM] Kamu pingsan dan dipulihkan di Monumen Magnet Kota.');
+        p.hp = Math.round(stats.maxHp * 0.65);
+        p.mp = Math.max(Math.round(stats.maxMp * 0.25), Math.round(p.mp));
+        p.hpRegenDelay = 0;
+        p.mpRegenDelay = 5.0;
+        MC.HUD.showToast('HP habis! Kamu dipulangkan ke Kota Magnesia (HP pulih, MP tidak penuh!).');
+        MC.HUD.addChat('sys', '[SISTEM] Kamu pingsan! HP dipulihkan di Monumen Kota, energi Fluks (MP) perlu istirahat atau Ramuan Biru.');
         MC.Game.changeMap('town', 21.5, 17);
         MC.Game.saveCrucial('game_over', true);
       }

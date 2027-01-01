@@ -9,8 +9,9 @@
     { key: '2', id: 'pole', icon: 'skill_pole', name: 'Gelombang Polaritas (8 FLK)', desc: 'Kutub beda: TARIK & CRIT! Kutub sama: TOLAK mundur! Non-magnetis: kebal tarikan.' },
     { key: '3', id: 'flux', icon: 'skill_flux', name: 'Medan Fluks (14 FLK)', desc: 'Garis gaya magnet aktif 5 detik: menarik semua loot & melukai monster feromagnetik.' },
     { key: '4', id: 'electro', icon: 'skill_electro', name: 'Sengatan Elektromagnet (20 FLK)', desc: 'Petir kumparan area besar! Mempan pada monster magnetis & non-magnetis.' },
-    { key: '5', id: 'hp_pot', icon: 'hp_pot', name: 'Ramuan Merah HP', itemId: 'p_hp_small', desc: 'Memulihkan +75 HP.' },
-    { key: '6', id: 'mp_pot', icon: 'mp_pot', name: 'Ramuan Biru Fluks', itemId: 'p_mp_small', desc: 'Memulihkan +50 Energi Fluks.' },
+    { key: 'H', id: 'heal', icon: 'skill_heal', name: 'Medan Pemulihan HP (12 FLK)', desc: 'Memulihkan HP seketika saat terkena damage (hanya HP yang pulih, memakai sedikit Fluks/MP).' },
+    { key: '5', id: 'hp_pot', icon: 'hp_pot', name: 'Ramuan Merah HP', itemId: 'p_hp_small', desc: 'Memulihkan +75 HP (tidak memulihkan MP).' },
+    { key: '6', id: 'mp_pot', icon: 'mp_pot', name: 'Ramuan Biru Fluks', itemId: 'p_mp_small', desc: 'Memulihkan +50 Energi Fluks (MP).' },
     { key: '7', id: 'scan', icon: 'skill_scan', name: 'Pindai Bahan IPAS', desc: 'Analisis sifat magnet monster terdekat & buka entri Kodex.' },
     { key: '8', id: 'scroll', icon: 'town_scroll', name: 'Batu Pulang Kota', itemId: 'p_town_scroll', desc: 'Teleportasi seketika ke Kota Batu Magnesia.' }
   ];

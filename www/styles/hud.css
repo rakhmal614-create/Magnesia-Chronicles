@@ -691,7 +691,7 @@
 }
 
 .exp-ribbon-wrap {
-  width: 444px;
+  width: 496px;
   max-width: 90vw;
   display: flex;
   align-items: center;
@@ -891,18 +891,22 @@
     transform: none;
   }
 
+  .skill-hotbar {
+    gap: 4px;
+  }
+
   .hotbar-slot {
-    width: 44px;
-    height: 44px;
+    width: 41px;
+    height: 41px;
   }
 
   .hotbar-slot img {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .exp-ribbon-wrap {
-    width: 406px;
+    width: 415px;
   }
 
   #hud-top-center {
@@ -967,8 +971,8 @@
   position: absolute;
   right: 14px;
   bottom: 14px;
-  width: 196px;
-  height: 148px;
+  width: 210px;
+  height: 164px;
   pointer-events: none;
   touch-action: none;
 }
@@ -1034,15 +1038,15 @@
 }
 
 .touch-btn.act-skill {
-  right: 86px;
-  bottom: 66px;
+  right: 84px;
+  bottom: 64px;
   width: 48px;
   height: 48px;
   font-size: 9px;
 }
 
 .touch-btn.act-flux {
-  right: 40px;
+  right: 16px;
   bottom: 86px;
   width: 46px;
   height: 46px;
@@ -1051,12 +1055,22 @@
 }
 
 .touch-btn.act-electro {
-  right: 136px;
+  right: 140px;
   bottom: 68px;
   width: 44px;
   height: 44px;
   font-size: 8px;
   border-color: #ffe761;
+}
+
+.touch-btn.act-heal {
+  right: 84px;
+  bottom: 120px;
+  width: 44px;
+  height: 44px;
+  font-size: 8px;
+  background: rgba(37, 135, 71, 0.8);
+  border-color: #7ef2a6;
 }
 
 @media (pointer: coarse) {
@@ -1117,17 +1131,17 @@
   }
 
   .hotbar-slot {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 
   .hotbar-slot img {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   .exp-ribbon-wrap {
-    width: 298px;
+    width: 306px;
   }
 
   #hud-chat {

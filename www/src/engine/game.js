@@ -23,6 +23,9 @@
         mapId: 'town',
         quizBuffTimer: 0,
         quizAnswered: {},
+        npcQuizDone: {},
+        npcSortDone: {},
+        npcHealCooldown: 0,
         codex: { slime_iron: true },
         quests: {},
         statsMeta: { bossKills: 0, totalKills: 0 },
@@ -52,7 +55,9 @@
           invuln: 0,
           fluxTimer: 0,
           fluxTick: 0,
-          cd: { attack: 0, pole: 0, flux: 0, electro: 0, scan: 0 },
+          hpRegenDelay: 0,
+          mpRegenDelay: 0,
+          cd: { attack: 0, pole: 0, flux: 0, electro: 0, heal: 0, scan: 0 },
           equip: {
             weapon: { id: clsInfo.starterWeapon },
             shield: null,
@@ -92,7 +97,13 @@
       this.state = saved;
       this.state.server = serverChoice || saved.server || 'CH-1';
       if (!this.state.oreCooldowns) this.state.oreCooldowns = this.buildOreState();
-      if (!this.state.player.cd) this.state.player.cd = { attack: 0, pole: 0, flux: 0, electro: 0, scan: 0 };
+      if (!this.state.npcQuizDone) this.state.npcQuizDone = {};
+      if (!this.state.npcSortDone) this.state.npcSortDone = {};
+      if (typeof this.state.npcHealCooldown !== 'number') this.state.npcHealCooldown = 0;
+      if (!this.state.player.cd) this.state.player.cd = { attack: 0, pole: 0, flux: 0, electro: 0, heal: 0, scan: 0 };
+      if (typeof this.state.player.cd.heal !== 'number') this.state.player.cd.heal = 0;
+      if (typeof this.state.player.hpRegenDelay !== 'number') this.state.player.hpRegenDelay = 0;
+      if (typeof this.state.player.mpRegenDelay !== 'number') this.state.player.mpRegenDelay = 0;
       this.launchWorld();
       MC.HUD.addChat('sys', `Data petualang [${this.state.player.name}] berhasil dimuat di ${this.state.server}!`);
     },
@@ -186,18 +197,36 @@
       });
       if (p.attackAnim > 0) p.attackAnim = Math.max(0, p.attackAnim - dt);
       if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+      if (p.hpRegenDelay > 0) p.hpRegenDelay = Math.max(0, p.hpRegenDelay - dt);
+      if (p.mpRegenDelay > 0) p.mpRegenDelay = Math.max(0, p.mpRegenDelay - dt);
+      if (this.state.npcHealCooldown > 0) this.state.npcHealCooldown = Math.max(0, this.state.npcHealCooldown - dt);
       if (this.state.quizBuffTimer > 0) this.state.quizBuffTimer = Math.max(0, this.state.quizBuffTimer - dt);
 
-      // Passive regen
-      p.hp = Math.min(stats.maxHp, p.hp + (mapObj.safeZone ? 10 : 1.5) * dt);
-      p.mp = Math.min(stats.maxMp, p.mp + (mapObj.safeZone ? 10 : 2.5) * dt);
+      // Regenerasi terpisah:
+      // HP pulih setelah 2.5s aman dari serangan (di kota langsung pulih cepat).
+      // MP (FLK) TIDAK langsung ikut pulih saat kena damage — butuh jeda lebih lama (7.5s) atau Ramuan Biru [6].
+      if (mapObj.safeZone) {
+        p.hp = Math.min(stats.maxHp, p.hp + 12 * dt);
+        if (p.mpRegenDelay <= 0) {
+          p.mp = Math.min(stats.maxMp, p.mp + 4 * dt);
+        }
+      } else {
+        if (p.hpRegenDelay <= 0) {
+          p.hp = Math.min(stats.maxHp, p.hp + 4.5 * dt);
+        }
+        if (p.mpRegenDelay <= 0) {
+          p.mp = Math.min(stats.maxMp, p.mp + 1.4 * dt);
+        }
+      }
 
-      // Monument heal in town
+      // Monumen Pemulihan Magnet di kota: menyembuhkan HP dengan cepat, MP menyusul perlahan setelah jeda
       if (mapObj.monument) {
         const dMon = Math.hypot(p.x - mapObj.monument.tx * TS, p.y - mapObj.monument.ty * TS);
         if (dMon < 85) {
-          p.hp = Math.min(stats.maxHp, p.hp + 25 * dt);
-          p.mp = Math.min(stats.maxMp, p.mp + 25 * dt);
+          p.hp = Math.min(stats.maxHp, p.hp + 28 * dt);
+          if (p.mpRegenDelay <= 0 && p.hp >= stats.maxHp * 0.7) {
+            p.mp = Math.min(stats.maxMp, p.mp + 6 * dt);
+          }
         }
       }
 
@@ -337,6 +366,7 @@
       else if (id === 'pole') MC.Combat.castPolarityWave(ang);
       else if (id === 'flux') MC.Combat.castFluxField();
       else if (id === 'electro') MC.Combat.castElectromagnetSurge();
+      else if (id === 'heal') MC.Combat.castHeal();
       else if (id === 'scan') MC.Combat.castScan();
       else if (id === 'hp_pot') this.consumeById('p_hp_small');
       else if (id === 'mp_pot') this.consumeById('p_mp_small');

@@ -282,7 +282,8 @@
       MC.Combat.renderLoot(ctx, timeSec);
 
       // NPCs
-      mapObj.npcs.forEach((npc) => {
+      const hero = state.player;
+      mapObj.npcs.forEach((npc, idx) => {
         const nx = npc.tx * TS;
         const ny = npc.ty * TS;
         const bob = Math.sin(timeSec * 3 + nx) * 2;
@@ -298,6 +299,26 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = marker === '?' ? '#5ce67e' : '#ffd369';
           ctx.fillText(marker, nx, ny - 24 + Math.sin(timeSec * 6) * 2);
+        }
+
+        // Ambient interactive speech bubble when player is nearby
+        const distHero = Math.hypot(hero.x - nx, hero.y - ny);
+        const npcDlg = MC.NPCs && MC.NPCs.getDialog(npc.id);
+        if (npcDlg && npcDlg.barks && npcDlg.barks.length > 0 && distHero < 210) {
+          const barkIdx = Math.floor((timeSec / 4.5 + idx) % npcDlg.barks.length);
+          const bark = npcDlg.barks[barkIdx];
+          ctx.save();
+          ctx.font = '9px Silkscreen, monospace';
+          ctx.textAlign = 'center';
+          const bw = Math.min(260, ctx.measureText(bark).width + 14);
+          const by = marker ? ny - 54 : ny - 42;
+          ctx.fillStyle = 'rgba(11, 15, 27, 0.92)';
+          ctx.fillRect(nx - bw / 2, by, bw, 17);
+          ctx.strokeStyle = '#70d6ff';
+          ctx.strokeRect(nx - bw / 2, by, bw, 17);
+          ctx.fillStyle = '#eef7ff';
+          ctx.fillText(bark, nx, by + 11.5);
+          ctx.restore();
         }
 
         ctx.font = 'bold 10px Silkscreen, monospace';

@@ -2,7 +2,7 @@
    MAGNESIA CHRONICLES — Service Worker Offline Cache (PWA)
    ========================================================================== */
 
-const CACHE_NAME = 'magnesia-chronicles-pwa-v2';
+const CACHE_NAME = 'magnesia-chronicles-pwa-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -23,6 +23,7 @@ const PRECACHE_URLS = [
   './src/data/items.js',
   './src/data/monsters.js',
   './src/data/quests.js',
+  './src/data/npcs.js',
   './src/data/maps.js',
   './src/engine/input.js',
   './src/engine/world.js',

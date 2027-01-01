@@ -140,6 +140,8 @@
         MC.Game.triggerHotbar('flux');
       } else if (k === '4') {
         MC.Game.triggerHotbar('electro');
+      } else if (k === 'h') {
+        MC.Game.triggerHotbar('heal');
       } else if (k === '5') {
         MC.Game.triggerHotbar('hp_pot');
       } else if (k === '6') {
@@ -275,6 +277,8 @@
             MC.Game.triggerHotbar('flux');
           } else if (act === 'electro') {
             MC.Game.triggerHotbar('electro');
+          } else if (act === 'heal') {
+            MC.Game.triggerHotbar('heal');
           } else if (act === 'poleSwitch') {
             MC.Game.togglePolarity();
           } else if (act === 'interact') {
